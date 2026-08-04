@@ -169,7 +169,7 @@ class user:
     def topLogin(self):
         DataWebhook = []
         device_info = os.environ.get("DEVICE_INFO_SECRET")
-        appCheck = os.environ.get("APP_CHECK_SECRET")
+        # appCheck = os.environ.get('APP_CHECK_SECRET')
 
         private_key_pem = """
 -----BEGIN RSA PRIVATE KEY-----
@@ -209,10 +209,11 @@ xCGlz9vV3+AAQ31C2phoyd/QhvpL85p39n6Ibg==
             -int(lastAccessTime) >> 2
         ) ^ self.user_id_ & fgourl.data_server_folder_crc_
 
+        self.builder_.AddParameter("country", "484")
         self.builder_.AddParameter("assetbundleFolder", fgourl.asset_bundle_folder_)
         self.builder_.AddParameter("idempotencyKeySignature", idempotencyKeySignature)
         self.builder_.AddParameter("deviceInfo", device_info)
-        self.builder_.AddParameter("appCheckErrorMessage", appCheck)
+        # self.builder_.AddParameter('appCheckErrorMessage', appCheck)
         self.builder_.AddParameter("isTerminalLogin", "1")
         self.builder_.AddParameter("userState", str(userState))
 
@@ -433,10 +434,7 @@ xCGlz9vV3+AAQ31C2phoyd/QhvpL85p39n6Ibg==
                         continue
 
                     if nid == "purchase":
-                        if (
-                            "purchaseName" in resSuccess
-                            and "purchaseNum" in resSuccess
-                        ):
+                        if "purchaseName" in resSuccess and "purchaseNum" in resSuccess:
                             purchaseName = resSuccess["purchaseName"]
                             purchaseNum = resSuccess["purchaseNum"]
 
@@ -450,77 +448,113 @@ xCGlz9vV3+AAQ31C2phoyd/QhvpL85p39n6Ibg==
                 )
 
     def LTO_Gacha(self):
-        # 10/16 【期間限定】「岸波白野ピックアップフレンドポイント召喚」！
+        # 5/15 【期間限定】「アルトリア･ペンドラゴン〔リリィ〕フレンドポイント召喚」！
 
         nowAt = mytime.GetTimeStamp()
-        closedAt = 1730865599
+        closedAt = 1748404799
 
         if nowAt > closedAt:
-            main.logger.info(
-                f"\n {'=' * 40} \n [+] 期間限定召喚 已结束 \n {'=' * 40} "
-            )
+            main.logger.info(f"\n {'=' * 40} \n [+] 期間限定召喚 已结束 \n {'=' * 40} ")
             return
 
-        with open("login.json", "r", encoding="utf-8") as file:
+        gachaId = 6
+        gachaSubId = 4
+
+        self.builder_.AddParameter("storyAdjustIds", "[]")
+        self.builder_.AddParameter("selectBonusList", "")
+        self.builder_.AddParameter("gachaId", str(gachaId))
+        self.builder_.AddParameter("num", "10")
+        self.builder_.AddParameter("ticketItemId", "0")
+        self.builder_.AddParameter("shopIdIndex", "1")
+        self.builder_.AddParameter("gachaSubId", str(gachaSubId))
+
+        main.logger.info(
+            f"\n {'=' * 40} \n [+] 期間限定召喚 GachaId：{gachaId} SubId：{gachaSubId} \n {'=' * 40} "
+        )
+        data = self.Post(f"{fgourl.server_addr_}/gacha/draw?_userId={self.user_id_}")
+
+        responses = data["response"]
+
+        servantArray = []
+        missionArray = []
+
+        for response in responses:
+            resCode = response["resCode"]
+            resSuccess = response["success"]
+
+            if resCode != "00":
+                continue
+
+            if "gachaInfos" in resSuccess:
+                for info in resSuccess["gachaInfos"]:
+                    servantArray.append(gacha.gachaInfoServant(info["objectId"]))
+
+        webhook.LTO_Gacha(servantArray)
+        return
+
+        """
+        if nowAt > closedAt:
+            main.logger.info(f"\n {'=' * 40} \n [+] 期間限定召喚 已结束 \n {'=' * 40} ")
+            return
+
+        with open('login.json', 'r', encoding='utf-8') as file:
             data = json.load(file)
 
-        user_svt_list = data.get("cache", {}).get("replaced", {}).get("userSvt", [])
+        user_svt_list = data.get('cache', {}).get('replaced', {}).get('userSvt', [])
 
-        found_svt = False
+        found_svt = False 
 
         for svt in user_svt_list:
-            svtId = svt.get("svtId")
-            if svtId in [2300800, 2300700]:  # 岸波白野的SvtID
-                found_svt = True
+            svtId = svt.get('svtId')
+            if svtId in [2300800, 2300700]:  #岸波白野的SvtID
+                found_svt = True 
+                
+                gachaId = 3  #这个限定卡池有两个ID【 2 / 3 】懒得写判定，如果报错就用2
+                gachaSubId = 417  #这个限定卡池有两个ID【 416 / 417 】懒得写判定，如果报错就用416
 
-                gachaId = 3  # 这个限定卡池有两个ID【 2 / 3 】懒得写判定，如果报错就用2
-                gachaSubId = 417  # 这个限定卡池有两个ID【 416 / 417 】懒得写判定，如果报错就用416
-
-                self.builder_.AddParameter("storyAdjustIds", "[]")
-                self.builder_.AddParameter("selectBonusList", "")
-                self.builder_.AddParameter("gachaId", str(gachaId))
-                self.builder_.AddParameter("num", "10")
-                self.builder_.AddParameter("ticketItemId", "0")
-                self.builder_.AddParameter("shopIdIndex", "1")
-                self.builder_.AddParameter("gachaSubId", str(gachaSubId))
-
-                main.logger.info(
-                    f"\n {'=' * 40} \n [+] 期間限定召喚 GachaId：{gachaId} SubId：{gachaSubId} \n {'=' * 40} "
-                )
-                data = self.Post(
-                    f"{fgourl.server_addr_}/gacha/draw?_userId={self.user_id_}"
-                )
-
-                responses = data["response"]
+                self.builder_.AddParameter('storyAdjustIds', '[]')
+                self.builder_.AddParameter('selectBonusList', '')
+                self.builder_.AddParameter('gachaId', str(gachaId))
+                self.builder_.AddParameter('num', '10')
+                self.builder_.AddParameter('ticketItemId', '0')
+                self.builder_.AddParameter('shopIdIndex', '1')
+                self.builder_.AddParameter('gachaSubId', str(gachaSubId))
+                
+                main.logger.info(f"\n {'=' * 40} \n [+] 期間限定召喚 GachaId：{gachaId} SubId：{gachaSubId} \n {'=' * 40} ")
+                data = self.Post(f'{fgourl.server_addr_}/gacha/draw?_userId={self.user_id_}')
+                
+                responses = data['response']
 
                 servantArray = []
                 missionArray = []
 
                 for response in responses:
-                    resCode = response["resCode"]
-                    resSuccess = response["success"]
+                    resCode = response['resCode']
+                    resSuccess = response['success']
 
-                    if resCode != "00":
+                    if (resCode != "00"):
                         continue
 
                     if "gachaInfos" in resSuccess:
-                        for info in resSuccess["gachaInfos"]:
+                        for info in resSuccess['gachaInfos']:
                             servantArray.append(
-                                gacha.gachaInfoServant(info["objectId"])
+                                gacha.gachaInfoServant(
+                                    info['objectId']
+                                )
                             )
 
                 webhook.LTO_Gacha(servantArray)
                 return
 
+
         if not found_svt:
-            main.logger.info(
-                f"\n {'=' * 40} \n [+] 不满足活动条件..不能参加限定召唤 \n {'=' * 40} "
-            )
-            return
+            main.logger.info(f"\n {'=' * 40} \n [+] 不满足活动条件..不能参加限定召唤 \n {'=' * 40} ")
+            return 
+            """
 
     def drawFP(self):
         # SubID判定有点不准了.偶尔错误抽卡失败...等哪天闲暇再修
-        gachaSubId = GetGachaSubIdFP()
+        gachaSubId = GetGachaSubIdFP("NA")
 
         if gachaSubId is None:
             gachaSubId = 0
@@ -531,7 +565,8 @@ xCGlz9vV3+AAQ31C2phoyd/QhvpL85p39n6Ibg==
         self.builder_.AddParameter("num", "10")
         self.builder_.AddParameter("ticketItemId", "0")
         self.builder_.AddParameter("shopIdIndex", "1")
-        self.builder_.AddParameter("gachaSubId", gachaSubId)
+        # self.builder_.AddParameter('gachaSubId', gachaSubId)
+        self.builder_.AddParameter("gachaSubId", "449")
 
         main.logger.info(
             f"\n {'=' * 40} \n [+] 友情卡池ID : {gachaSubId}\n {'=' * 40} "
@@ -568,6 +603,15 @@ xCGlz9vV3+AAQ31C2phoyd/QhvpL85p39n6Ibg==
 
     def topHome(self):
         self.Post(f"{fgourl.server_addr_}/home/top?_userId={self.user_id_}")
+
+        time.sleep(2)
+        self.Post(
+            f"{fgourl.server_addr_}/externalPayment/reflect?_userId={self.user_id_}"
+        )
+        time.sleep(1)
+        self.Post(
+            f"{fgourl.server_addr_}/externalPayment/reflect?_userId={self.user_id_}"
+        )
 
     def lq001(self):
         # https://game.fate-go.jp/present/list?
@@ -612,6 +656,8 @@ xCGlz9vV3+AAQ31C2phoyd/QhvpL85p39n6Ibg==
                 6999,
                 9570400,
                 9670400,
+                9670500,
+                9570500,
             ]:  # 添加你需要领取的物品 Id 或者 baseSvtId 进入筛选列表
                 present_ids.append(str(item["presentId"]))
 
@@ -643,7 +689,7 @@ xCGlz9vV3+AAQ31C2phoyd/QhvpL85p39n6Ibg==
     def lq003(self):
         # https://game.fate-go.jp/shop/purchase
 
-        url = "https://git.atlasacademy.io/atlasacademy/fgo-game-data/raw/branch/JP/master/mstShop.json"
+        url = "https://git.atlasacademy.io/atlasacademy/fgo-game-data/raw/branch/NA/master/mstShop.json"
         response = requests.get(url)
         fdata = response.json()
         max_base_shop_id = None
@@ -806,14 +852,10 @@ xCGlz9vV3+AAQ31C2phoyd/QhvpL85p39n6Ibg==
                                         name = "呼符"
                                         namegift = max_base_name_s
                                         object_id_count = num
-                                        webhook.Present(
-                                            name, namegift, object_id_count
-                                        )
+                                        webhook.Present(name, namegift, object_id_count)
                             else:
                                 num_ok = max_base_lim_it_s_Num
-                                mana = gdata["cache"]["replaced"]["userGame"][0][
-                                    "mana"
-                                ]
+                                mana = gdata["cache"]["replaced"]["userGame"][0]["mana"]
                                 mana_s = mana // max_base_prices_s
 
                                 if mana_s == 0:
@@ -839,9 +881,7 @@ xCGlz9vV3+AAQ31C2phoyd/QhvpL85p39n6Ibg==
                                         name = "呼符"
                                         namegift = max_base_name_s
                                         object_id_count = num
-                                        webhook.Present(
-                                            name, namegift, object_id_count
-                                        )
+                                        webhook.Present(name, namegift, object_id_count)
                     else:
                         main.logger.info(
                             f"\n {'=' * 40} \n [+] 和游戏服务器时间戳不一致 \n {'=' * 40}"
@@ -849,7 +889,7 @@ xCGlz9vV3+AAQ31C2phoyd/QhvpL85p39n6Ibg==
 
     def Present(self):
         # 素材交換券
-        response = requests.get("https://api.atlasacademy.io/export/JP/nice_item.json")
+        response = requests.get("https://api.atlasacademy.io/export/NA/nice_item.json")
         if response.status_code == 200:
             with open("nice_item.json", "wb") as f:
                 f.write(response.content)
@@ -888,6 +928,7 @@ xCGlz9vV3+AAQ31C2phoyd/QhvpL85p39n6Ibg==
                     continue
 
         if first_object_id is not None:
+
             with open("nice_item.json", "r", encoding="utf-8") as file:
                 itemdata = json.load(file)
 
@@ -908,8 +949,7 @@ xCGlz9vV3+AAQ31C2phoyd/QhvpL85p39n6Ibg==
                         object_id = gift.get("objectId")
 
                     item_name = next(
-                        (item for item in itemdata if item.get("id") == object_id),
-                        None,
+                        (item for item in itemdata if item.get("id") == object_id), None
                     )
                     namegift = item_name.get("originalName", "None")
 
