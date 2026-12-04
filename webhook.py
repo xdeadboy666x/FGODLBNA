@@ -3,15 +3,24 @@ import requests
 import user
 import json
 
-# Define Dracula color palette
+# Official Dracula color palette
 dracula_colors = {
+    "background": 0x282A36,
+    "current_line": 0x44475A,
+    "foreground": 0xF8F8F2,
+    "comment": 0x6272A4,
     "purple": 0xBD93F9,
     "pink": 0xFF79C6,
     "cyan": 0x8BE9FD,
     "green": 0x50FA7B,
     "yellow": 0xF1FA8C,
     "orange": 0xFFB86C,
+    "red": 0xFF5555,
 }
+
+
+def format_days(days: int) -> str:
+    return f"{days:,} {'day' if days == 1 else 'days'}"
 
 
 def topLogin(data: list) -> None:
@@ -32,7 +41,10 @@ def topLogin(data: list) -> None:
     if bonus != "No Bonus":
         messageBonus += f"__{bonus.message}__{nl}```{nl.join(bonus.items)}```"
         if bonus.bonus_name:
-            messageBonus += f"{nl}__{bonus.bonus_name}__{nl}{bonus.bonus_detail}{nl}```{nl.join(bonus.bonus_camp_items)}```"
+            messageBonus += (
+                f"{nl}__{bonus.bonus_name}__{nl}{bonus.bonus_detail}{nl}"
+                f"```{nl.join(bonus.bonus_camp_items)}```"
+            )
         messageBonus += "\n"
 
     jsonData = {
@@ -40,57 +52,52 @@ def topLogin(data: list) -> None:
         "embeds": [
             {
                 "title": f"Fate/Grand Order Daily Login Manager - {main.fate_region}",
-                "description": f"Login success.\n\n{messageBonus}",
+                "description": f"**Login success.**\n\n{messageBonus}".strip(),
                 "color": dracula_colors["pink"],
                 "fields": [
-                    {"name": "Master", "value": f"{name1}", "inline": True},
-                    {"name": "ID", "value": f"{fpids1}", "inline": True},
-                    {"name": "Level", "value": f"{rewards.level}", "inline": True},
                     {
-                        "name": "Summon Ticket",
-                        "value": f"{rewards.ticket}",
+                        "name": "Master Profile",
+                        "value": (
+                            f"**Master:** {name1}\n"
+                            f"**ID:** `{fpids1}`\n"
+                            f"**Level:** {rewards.level}\n"
+                            f"**AP:** {login.remaining_ap}"
+                        ),
                         "inline": True,
                     },
                     {
-                        "name": "Saint Quartz",
-                        "value": f"{rewards.stone}",
+                        "name": "Summon & Quartz",
+                        "value": (
+                            f"**Saint Quartz:** {rewards.stone:,}\n"
+                            f"**Fragments:** {rewards.sqf01:,}\n"
+                            f"**Summon Tickets:** {rewards.ticket:,}"
+                        ),
                         "inline": True,
                     },
                     {
-                        "name": "Saint Quartz Fragment",
-                        "value": f"{rewards.sqf01}",
+                        "name": "Login & Friend Points",
+                        "value": (
+                            f"**Streak:** {format_days(login.login_days)}\n"
+                            f"**Total Logins:** {format_days(login.total_days)}\n"
+                            f"**FP:** {login.total_fp:,} (`+{login.add_fp:,}`)"
+                        ),
+                        "inline": False,
+                    },
+                    {
+                        "name": "Fruits & Saplings",
+                        "value": (
+                            f"**Golden:** {rewards.goldenfruit:,} | **Silver:** {rewards.silverfruit:,}\n"
+                            f"**Bronze:** {rewards.bronzefruit:,} | **Blue Bronze:** {rewards.bluebronzefruit:,}\n"
+                            f"**Bronze Sapling:** {rewards.bluebronzesapling:,}"
+                        ),
                         "inline": True,
                     },
                     {
-                        "name": "Fruit",
-                        "value": f"Golden: {rewards.goldenfruit}\nSilver: {rewards.silverfruit}\nBronze: {rewards.bronzefruit}\nBronzed Cobalt: {rewards.bluebronzefruit}",
-                        "inline": True,
-                    },
-                    {
-                        "name": "Bronze Sapling",
-                        "value": f"{rewards.bluebronzesapling}",
-                        "inline": True,
-                    },
-                    {
-                        "name": "Consecutive / Total Logins",
-                        "value": f"{login.login_days} days / {login.total_days} days",
-                        "inline": True,
-                    },
-                    {
-                        "name": "Pure Prism",
-                        "value": f"{rewards.pureprism}",
-                        "inline": True,
-                    },
-                    {"name": "FP", "value": f"{login.total_fp}", "inline": True},
-                    {"name": "Gained FP", "value": f"+{login.add_fp}", "inline": True},
-                    {
-                        "name": "Current AP",
-                        "value": f"{login.remaining_ap}",
-                        "inline": True,
-                    },
-                    {
-                        "name": "Holy Grail",
-                        "value": f"{rewards.holygrail}",
+                        "name": "Materials & Grails",
+                        "value": (
+                            f"**Pure Prism:** {rewards.pureprism:,}\n"
+                            f"**Holy Grail:** {rewards.holygrail:,}"
+                        ),
                         "inline": True,
                     },
                 ],
@@ -111,8 +118,9 @@ def topLogin(data: list) -> None:
     except requests.exceptions.RequestException as e:
         print("Request failed:", e)
 
+
 def shop(item: str, quantity: str) -> None:
-#def shop(item: str, quantity: int) -> None:
+    # def shop(item: str, quantity: int) -> None:
     endpoint = main.webhook_discord_url
 
     jsonData = {
@@ -224,7 +232,7 @@ def LTO_Gacha(servants) -> None:
         "content": None,
         "embeds": [
             {
-                "title": "FP Summoning - " + main.fate_region,
+                "title": f"FP Summoning - {main.fate_region}",
                 "description": "FP Summoning Gacha",
                 "color": dracula_colors["yellow"],
                 "fields": [
@@ -253,7 +261,7 @@ def LTO_Gacha(servants) -> None:
 
 
 def Present(name, namegift, object_id_count) -> None:
-#def Present(name: str, namegift: str, object_id_count: int) -> None:
+    # def Present(name: str, namegift: str, object_id_count: int) -> None:
     endpoint = main.webhook_discord_url
 
     jsonData = {
