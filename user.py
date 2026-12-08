@@ -567,8 +567,9 @@ xCGlz9vV3+AAQ31C2phoyd/QhvpL85p39n6Ibg==
         self.builder_.AddParameter("num", "10")
         self.builder_.AddParameter("ticketItemId", "0")
         self.builder_.AddParameter("shopIdIndex", "1")
-        # self.builder_.AddParameter('gachaSubId', gachaSubId)
-        self.builder_.AddParameter("gachaSubId", "449")
+        self.builder_.AddParameter("gachaSubId", str(gachaSubId))
+        # self.builder_.AddParameter("gachaSubId", "449") # stale: open 2-5 Oct 2025 only
+
 
         main.logger.info(
             f"\n {'=' * 40} \n [+] Friend Point Summon ID: {gachaSubId}\n {'=' * 40} "
@@ -794,7 +795,7 @@ xCGlz9vV3+AAQ31C2phoyd/QhvpL85p39n6Ibg==
                 base_lim_it_s_Num = item.get("limitNum")
                 base_prices_s = item.get("prices")[0]
                 base_name_s = item.get("detail")
-                match = re.search(r"【(.*?)】", base_name_s)
+                match = re.search(r"", base_name_s)
                 base_name_ss = match.group(1)
 
                 if max_base_shop_s_id is None or base_shop_s_id > max_base_shop_s_id:
