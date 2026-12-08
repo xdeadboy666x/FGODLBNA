@@ -795,8 +795,8 @@ xCGlz9vV3+AAQ31C2phoyd/QhvpL85p39n6Ibg==
                 base_lim_it_s_Num = item.get("limitNum")
                 base_prices_s = item.get("prices")[0]
                 base_name_s = item.get("detail")
-                match = re.search(r"", base_name_s)
-                base_name_ss = match.group(1)
+                match = re.search(r"", base_name_s or "")
+                base_name_ss = match.group(1) if match else (base_name_s or "")
 
                 if max_base_shop_s_id is None or base_shop_s_id > max_base_shop_s_id:
                     max_base_shop_s_id = base_shop_s_id
