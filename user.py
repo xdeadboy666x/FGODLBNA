@@ -695,7 +695,7 @@ xCGlz9vV3+AAQ31C2phoyd/QhvpL85p39n6Ibg==
     def lq003(self):
         # https://game.fate-go.jp/shop/purchase
 
-        url = "https://git.atlasacademy.io/atlasacademy/fgo-game-data/raw/branch/NA/master/mstShop.json"
+        url = "https://api.atlasacademy.io/repo/NA/master/mstShop.json"
         response = requests.get(url)
         fdata = response.json()
         max_base_shop_id = None
