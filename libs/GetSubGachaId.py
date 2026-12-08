@@ -5,7 +5,7 @@ import main
 from mytime import GetTimeStamp
 
 def GetGachaSubIdFP(region):
-    response = requests.get(f"https://git.atlasacademy.io/atlasacademy/fgo-game-data/raw/branch/NA/master/mstGachaSub.json");
+    response = requests.get(f"https://api.atlasacademy.io/repo/NA/master/mstGachaSub.json");
     gachaList = json.loads(response.text)
     timeNow = GetTimeStamp()
     priority = 0
