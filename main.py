@@ -6,6 +6,7 @@ import fgourl
 import user
 import coloredlogs
 import logging
+import sys
 
 userIds = os.environ['userIds'].split(',')
 authKeys = os.environ['authKeys'].split(',')
@@ -20,18 +21,18 @@ userNums = len(userIds)
 authKeyNums = len(authKeys)
 secretKeyNums = len(secretKeys)
 
-logger = logging.getLogger("FGO Daily Login")
+logger = logging.getLogger("FGO Auto Login")
 coloredlogs.install(fmt='%(asctime)s %(name)s %(levelname)s %(message)s')
 
 def get_latest_verCode():
-    endpoint = "https://raw.githubusercontent.com/xdeadboy666x/FGO-JP-NA-VerCode-Extractor/refs/heads/master/na.json"
+    endpoint = "https://raw.githubusercontent.com/sixhundredsixtysixxx/FGO-JP-NA-VerCode-Extractor/refs/heads/master/na.json"
     response = requests.get(endpoint).text
     response_data = json.loads(response)
 
     return response_data['verCode']
-
+    
 def get_latest_appver():
-    endpoint = "https://raw.githubusercontent.com/xdeadboy666x/FGO-JP-NA-VerCode-Extractor/refs/heads/master/na.json"
+    endpoint = "https://raw.githubusercontent.com/sixhundredsixtysixxx/FGO-JP-NA-VerCode-Extractor/refs/heads/master/na.json"
     response = requests.get(endpoint).text
     response_data = json.loads(response)
 
@@ -45,7 +46,6 @@ def main():
             try:
                 instance = user.user(userIds[i], authKeys[i], secretKeys[i])
                 time.sleep(1)
-                logger.info(f"\n {'=' * 40} \n [+] 登录账号 \n {'=' * 40} " )
                 instance.topLogin()
                 time.sleep(2)
                 instance.topHome()
@@ -60,10 +60,17 @@ def main():
                 time.sleep(1)
                 instance.lq003()
                 time.sleep(1)
+
+                #if "--Free_Gacha" in sys.argv:
+                    #instance.Free_Gacha()
+
                 instance.drawFP()
                 time.sleep(1)
-                instance.LTO_Gacha()
+                #instance.LTO_Gacha()
+                #instance.LTO_drawFP()
 
+            
+                
 
 
             except Exception as ex:
