@@ -1,14 +1,14 @@
 name: Fate/Grand Order Login Manager NA
 
 on:
-  workflow_dispatch:
-  push:
+#  workflow_dispatch:
+#  push:
     branches:
       - master
-  pull_request:
+#  pull_request:
     branches:
       - master
-  schedule:
+#  schedule:
     - cron: 00 19 * * *
     - cron: 26 22 * * *
     - cron: 52 01 * * *
