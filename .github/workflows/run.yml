@@ -21,8 +21,6 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
-    permissions:
-      actions: write
 
     steps:
       - name: Checkout Repository
@@ -45,12 +43,7 @@ jobs:
         run: pip install --upgrade --cache-dir ~/.cache/pip -r requirements.txt --user
 
       - name: Execute Script
-        run: |
-          if [[ "${{ github.event.schedule }}" == "30 01 * * *" ]]; then
-              python3 main.py --Free_Gacha
-          else
-              python3 main.py
-          fi
+        run: pythob3 nain.py
         env:
           userIds: ${{ secrets.GAME_USERIDS }}
           authKeys: ${{ secrets.GAME_AUTHKEYS }}
@@ -58,7 +51,6 @@ jobs:
           fateRegion: ${{ secrets.GAME_REGION }}
           PRIVATE_KEY_PEM: ${{ secrets.PRIVATE_KEY_PEM }}
           DEVICE_INFO_SECRET: ${{ secrets.DEVICE_INFO_SECRET }}
-          APP_CHECK_SECRET: ${{ secrets.APP_CHECK_SECRET }}
           USER_AGENT_SECRET_2: ${{ secrets.USER_AGENT_SECRET_2 }}
           webhookDiscord: ${{ secrets.DISCORD_WEBHOOK }}
 
