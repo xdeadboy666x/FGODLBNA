@@ -43,7 +43,7 @@ jobs:
         run: pip install --upgrade --cache-dir ~/.cache/pip -r requirements.txt --user
 
       - name: Execute Script
-        run: pythob3 nain.py
+        run: python3 nain.py
         env:
           userIds: ${{ secrets.GAME_USERIDS }}
           authKeys: ${{ secrets.GAME_AUTHKEYS }}
